@@ -3,11 +3,11 @@ import socket
 
 from select import select
 from threading import Thread
-from multiprocessing import Queue
-from multiprocessing import Process
+from queue import Queue  # Changed from multiprocessing.Queue to avoid Windows pickling issues
 from sys import stdout
 from time import sleep
 from synchrophasor.frame import *
+from synchrophasor.frame import ConfigFrame2, DataFrame, CommandFrame
 
 
 __author__ = "Stevan Sandi"
@@ -219,16 +219,15 @@ class Pmu(object):
             buffer = Queue()
             self.client_buffers.append(buffer)
 
-            process = Process(target=self.pdc_handler, args=(conn, address, buffer, self.cfg2.get_id_code(),
-                                                             self.cfg2.get_data_rate(), self.cfg1, self.cfg2,
-                                                             self.cfg3, self.header, self.buffer_size,
-                                                             self.set_timestamp, self.logger.level))
-            process.daemon = True
-            process.start()
-            self.clients.append(process)
-
-            # Close the connection fd in the parent, since the child process has its own reference.
-            conn.close()
+            # Use Thread instead of Process to avoid Windows pickling issues with ConfigFrame objects
+            thread = Thread(target=self.pdc_handler, args=(conn, address, buffer, self.cfg2.get_id_code(),
+                                                           self.cfg2.get_data_rate(), self.cfg1, self.cfg2,
+                                                           self.cfg3, self.header, self.buffer_size,
+                                                           self.set_timestamp, self.logger.level))
+            thread.daemon = True
+            thread.start()
+            self.clients.append(thread)
+            # Note: Don't close conn here - thread shares same memory space
 
 
     def join(self):
