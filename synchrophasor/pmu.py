@@ -249,6 +249,8 @@ class Pmu(object):
         logger.addHandler(handler)
 
         logger.info("[%d] - Connection from %s:%d", pmu_id, address[0], address[1])
+        print(f"[DEBUG] PDC handler started for {address[0]}:{address[1]}")
+        print(f"[DEBUG] cfg2 type: {type(cfg2)}, num_pmu: {cfg2.get_num_pmu()}")
 
         # Wait for start command from connected PDC/PMU to start sending
         sending_measurements_enabled = False
@@ -267,6 +269,7 @@ class Pmu(object):
                 readable, writable, exceptional = select([connection], [], [], 0)  # Check for client commands
 
                 if readable:
+                    print(f"[DEBUG] Data available to read")
                     """
                     Keep receiving until SYNC + FRAMESIZE is received, 4 bytes in total.
                     Should get this in first iteration. FRAMESIZE is needed to determine when one complete message
@@ -274,6 +277,7 @@ class Pmu(object):
                     """
                     while len(received_data) < 4:
                         received_data += connection.recv(buffer_size)
+                    print(f"[DEBUG] Received {len(received_data)} bytes")
 
                     bytes_received = len(received_data)
                     total_frame_size = int.from_bytes(received_data[2:4], byteorder="big", signed=False)
@@ -293,12 +297,15 @@ class Pmu(object):
 
                             if isinstance(received_message, CommandFrame):
                                 command = received_message.get_command()
+                                print(f"[DEBUG] Received command: {command}")
                                 logger.info("[%d] - Received command: [%s] <- (%s:%d)", pmu_id, command,
                                             address[0], address[1])
                             else:
+                                print(f"[DEBUG] Received non-command frame: {type(received_message).__name__}")
                                 logger.info("[%d] - Received [%s] <- (%s:%d)", pmu_id,
                                             type(received_message).__name__, address[0], address[1])
-                        except FrameError:
+                        except FrameError as e:
+                            print(f"[DEBUG] FrameError while parsing: {e}")
                             logger.warning("[%d] - Received unknown message <- (%s:%d)", pmu_id, address[0], address[1])
                     else:
                         logger.warning("[%d] - Message not received completely <- (%s:%d)", pmu_id, address[0], address[1])
@@ -325,8 +332,13 @@ class Pmu(object):
                                     pmu_id, address[0], address[1])
 
                     elif command == "cfg2":
+                        print(f"[DEBUG] Handling cfg2 command")
                         if set_timestamp: cfg2.set_time()
-                        connection.sendall(cfg2.convert2bytes())
+                        print(f"[DEBUG] Converting cfg2 to bytes...")
+                        cfg2_bytes = cfg2.convert2bytes()
+                        print(f"[DEBUG] cfg2 converted to {len(cfg2_bytes)} bytes, sending...")
+                        connection.sendall(cfg2_bytes)
+                        print(f"[DEBUG] cfg2 sent successfully")
                         logger.info("[%d] - Requested Configuration frame 2 sent -> (%s:%d)",
                                     pmu_id, address[0], address[1])
 
