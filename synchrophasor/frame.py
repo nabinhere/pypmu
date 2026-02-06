@@ -14,6 +14,7 @@ Data Transfer for Power Systems.
 """
 
 import collections
+import collections.abc  # For Python 3.10+ compatibility
 from abc import ABCMeta, abstractmethod
 from struct import pack, unpack
 from time import time
@@ -232,7 +233,7 @@ class CommonFrame(metaclass=ABCMeta):
             self.set_soc(int(t))  # Get current timestamp
 
         if frasec:
-            if isinstance(frasec, collections.Sequence):
+            if isinstance(frasec, collections.abc.Sequence):
                 self.set_frasec(*frasec)
             else:
                 self.set_frasec(frasec)  # Just set fraction of second and use default values for other arguments.
@@ -2596,6 +2597,7 @@ class CommandFrame(CommonFrame):
             frasec = CommonFrame._int2frasec(int.from_bytes(byte_data[10:14], byteorder="big", signed=False))
 
             command_int = int.from_bytes(byte_data[14:16], byteorder="big", signed=False)
+            print(f"[DEBUG] Raw command_int value: {command_int} (hex: 0x{command_int:04x})")
             command = [command for command, code in CommandFrame.COMMANDS.items() if code == command_int]
 
             # Should match only one Command
