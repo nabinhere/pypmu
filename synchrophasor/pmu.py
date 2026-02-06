@@ -343,10 +343,19 @@ class Pmu(object):
                                     pmu_id, address[0], address[1])
 
                     elif command == "cfg3":
-                        if set_timestamp: cfg3.set_time()
-                        connection.sendall(cfg3.convert2bytes())
-                        logger.info("[%d] - Requested Configuration frame 3 sent -> (%s:%d)",
-                                    pmu_id, address[0], address[1])
+                        # CFG-3 not implemented in pyPMU, send CFG-2 instead
+                        if cfg3 is not None:
+                            if set_timestamp: cfg3.set_time()
+                            connection.sendall(cfg3.convert2bytes())
+                            logger.info("[%d] - Requested Configuration frame 3 sent -> (%s:%d)",
+                                        pmu_id, address[0], address[1])
+                        else:
+                            print(f"[DEBUG] CFG-3 not implemented, sending CFG-2 instead")
+                            if set_timestamp: cfg2.set_time()
+                            cfg2_bytes = cfg2.convert2bytes()
+                            connection.sendall(cfg2_bytes)
+                            logger.info("[%d] - CFG-3 requested but not available, sent CFG-2 -> (%s:%d)",
+                                        pmu_id, address[0], address[1])
 
                 if sending_measurements_enabled and not buffer.empty():
 
