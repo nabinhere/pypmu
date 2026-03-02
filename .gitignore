@@ -57,3 +57,6 @@ target/
 # config folder
 .idea/
 venv/
+claude.md
+debug_test.py
+test_config.py

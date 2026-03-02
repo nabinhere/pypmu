@@ -37,7 +37,7 @@ def create_config():
         pmu_id_code=1,
         time_base=1000000,
         num_pmu=1,
-        station_name="PMU_001",
+        station_name="pyPMU_001",
         id_code=1,
         data_format=(True, True, True, True),  # Polar, float phasors, float analog, float freq
         phasor_num=6,
@@ -163,8 +163,6 @@ def run_pmu(port=4712, ip="127.0.0.1"):
 
     except KeyboardInterrupt:
         print("\nStopping...")
-    finally:
-        pmu.stop()
 
 
 if __name__ == "__main__":

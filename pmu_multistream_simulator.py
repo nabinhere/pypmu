@@ -14,7 +14,7 @@ from synchrophasor.frame import ConfigFrame2
 from synchrophasor.pmu import Pmu
 
 
-NUM_PMUS = 50
+NUM_PMUS = 50   # number of PMUs
 DATA_RATE = 60  # frames per second
 
 
